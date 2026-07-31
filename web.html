@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Informasi Saya</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Plus Jakarta Sans', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #EC4899 100%);
+            min-height: 100vh;
+            padding: 24px 16px;
+            line-height: 1.6;
+        }
+
+        /* === BERANDA & TOMBOL UTAMA === */
+        .beranda {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 90vh;
+            gap: 32px;
+        }
+
+        .beranda h1 {
+            color: #ffffff;
+            font-size: clamp(26px, 6vw, 36px);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        .beranda p {
+            color: rgba(255,255,255,0.85);
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .tombol-utama {
+            width: min(320px, 90vw);
+            padding: 20px 28px;
+            font-size: 20px;
+            font-weight: 600;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.25);
+            letter-spacing: 0.3px;
+        }
+        .tombol-utama:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.3);
+        }
+        .tombol-utama:active { transform: translateY(0) scale(0.99); }
+
+        .btn-owner {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            color: #ffffff;
+        }
+        .btn-info {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #ffffff;
+        }
+        .btn-rahasia {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            color: #ffffff;
+        }
+
+        /* === WADAH HALAMAN === */
+        .halaman {
+            max-width: 880px;
+            margin: 0 auto;
+            display: none;
+            animation: pageIn 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        .aktif { display: block; }
+
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .kembali {
+            background: rgba(255,255,255,0.18);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 11px 22px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 24px;
+            backdrop-filter: blur(12px);
+            transition: all 0.25s ease;
+        }
+        .kembali:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-3px);
+        }
+
+        .kotak-putih {
+            background: #ffffff;
+            padding: clamp(24px, 6vw, 40px);
+            border-radius: 24px;
+            box-shadow: 0 25px 60px -15px rgba(0,0,0,0.25);
+        }
+
+        h2 {
+            color: #1E293B;
+            font-size: clamp(20px,5vw,28px);
+            font-weight: 700;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .kotak-sandi {
+            display: flex;
+            gap: 12px;
+            margin: 24px 0 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        input, textarea, button {
+            padding: 15px 18px;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.25s ease;
+            font-family: inherit;
+        }
+
+        input, textarea {
+            border: 2px solid #E2E8F0;
+            background: #FAFBFC;
+            color: #1E293B;
+        }
+        input:focus, textarea:focus {
+            border-color: #6366F1;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.12);
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: 600;
+            border: none;
+        }
+
+        .btn-biru {
+            background: linear-gradient(135deg, #4F46E5, #4338CA);
+            color: white;
+            box-shadow: 0 6px 20px -6px rgba(79,70,229,0.5);
+        }
+        .btn-biru:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -6px rgba(79,70,229,0.5);
+        }
+
+        .btn-merah {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            color: white;
+            box-shadow: 0 6px 20px -6px rgba(239,68,68,0.5);
+        }
+        .btn-merah:hover {
+            transform: translateY(-2px);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 130px;
+            margin: 14px 0;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        #pilihFile {
+            width: 100%;
+            cursor: pointer;
+        }
+        #pilihFile::file-selector-button {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            background: #E2E8F0;
+            color: #1E293B;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 12px;
+            transition: background .2s;
+        }
+        #pilihFile::file-selector-button:hover { background: #CBD5E1; }
+
+        /* === KONTEN ITEM === */
+        .item {
+            padding: 22px;
+            background: linear-gradient(135deg, #F8FAFC, #F1F5F9);
+            border-radius: 16px;
+            margin-bottom: 18px;
+            border-left: 5px solid #6366F1;
+            transition: all 0.25s ease;
+        }
+        .item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        }
+        .item p {
+            color: #334155;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+        .item img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin: 14px 0 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .unduh {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #ffffff !important;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            margin-top: 12px;
+            font-weight: 500;
+            transition: all .25s ease;
+            box-shadow: 0 6px 16px -6px rgba(16,185,129,0.5);
+        }
+        .unduh:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px -6px rgba(16,185,129,0.5);
+        }
+
+        .hapus {
+            background: #FEE2E2;
+            color: #DC2626 !important;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 12px;
+            border-radius: 8px;
+            box-shadow: none;
+        }
+        .hapus:hover {
+            background: #FECACA;
+            color: #B91C1C !important;
+        }
+
+        .pesan {
+            text-align: center;
+            color: #64748B;
+            padding: 40px 20px;
+            font-style: italic;
+        }
+
+        #login-rahasia p {
+            text-align: center;
+            color: #475569;
+            font-size: 16px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #E2E8F0;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ================================= BERANDA -->
+<div id="beranda" class="beranda">
+    <h1>GAMERSTANDWEB</h1>
+    <button class="tombol-utama btn-owner" onclick="bukaHalaman('owner')">OWNER</button>
+    <button class="tombol-utama btn-info" onclick="bukaHalaman('informasi')">UNFORMASI</button>
+    <button class="tombol-utama btn-rahasia" onclick="bukaHalaman('rahasia')">INFORMASI PRIVATE</button>
+</div>
+
+<!-- ================================= HALAMAN OWNER -->
+<div id="halaman-owner" class="halaman">
+    <button class="kembali" onclick="kembaliBeranda()">← Kembali ke Beranda</button>
+    <div class="kotak-putih">
+        <h2>🔐 Masuk Sebagai Pemilik</h2>
+        <div id="login-owner">
+            <div class="kotak-sandi">
+                <input type="password" id="sandiOwner" placeholder="Masukkan sandi rahasia...">
+                <button class="btn-biru" onclick="cekOwner()">Masuk Sekarang</button>
+            </div>
+        </div>
+
+        <div id="panel-admin" style="display:none;">
+            <h2>✏️ Panel Pengelolaan Konten</h2>
+            <textarea id="teksBaru" placeholder="Tulis informasi, pengumuman, atau pesan yang ingin kamu bagikan..."></textarea>
+            <input type="file" id="pilihFile">
+            <br><br>
+            <button class="btn-biru" onclick="simpanKonten()">🌐 Terbitkan ke Informasi Umum</button>
+            <button class="btn-merah" style="margin-left:10px" onclick="simpanRahasia()">🔒 Simpan ke Rahasia</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================= HALAMAN INFORMASI UMUM -->
+<div id="halaman-informasi" class="halaman">
+    <button class="kembali" onclick="kembaliBeranda()">← Kembali ke Beranda</button>
+    <div class="kotak-putih">
+        <h2>📢 Informasi Umum</h2>
+        <div id="daftarUmum"></div>
+    </div>
+</div>
+
+<!-- ================================= HALAMAN INFORMASI TERSEMBUNYI -->
+<div id="halaman-rahasia" class="halaman">
+    <button class="kembali" onclick="kembaliBeranda()">← Kembali ke Beranda</button>
+    <div class="kotak-putih">
+        <h2>🔒 Informasi Tersembunyi</h2>
+        <div id="login-rahasia">
+            <p>Halaman ini berisi konten rahasia. Masukkan sandi untuk membukanya.</p>
+            <div class="kotak-sandi">
+                <input type="password" id="sandiRahasia" placeholder="Masukkan sandi akses...">
+                <button class="btn-biru" onclick="cekRahasia()">Buka Akses</button>
+            </div>
+        </div>
+        <div id="isiRahasia" style="display:none;">
+            <div id="daftarRahasia"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============ GANTI SANDI DI SINI ============
+const SANDI_OWNER = "pemilik123";
+const SANDI_RARAHASIA = "rahasia123";
+
+let dataUmum    = JSON.parse(localStorage.getItem('dataUmum'))  || [];
+let dataRahasia = JSON.parse(localStorage.getItem('dataRahasia')) || [];
+
+// ============ NAVIGASI ============
+function bukaHalaman(tujuan) {
+    document.getElementById('beranda').style.display = 'none';
+    document.querySelectorAll('.halaman').forEach(el => el.classList.remove('aktif'));
+
+    if(tujuan === 'owner') {
+        document.getElementById('halaman-owner').classList.add('aktif');
+        document.getElementById('login-owner').style.display = 'block';
+        document.getElementById('panel-admin').style.display = 'none';
+        document.getElementById('sandiOwner').value = '';
+    }
+    else if(tujuan === 'informasi') {
+        document.getElementById('halaman-informasi').classList.add('aktif');
+        tampilkanUmum();
+    }
+    else if(tujuan === 'rahasia') {
+        document.getElementById('halaman-rahasia').classList.add('aktif');
+        document.getElementById('login-rahasia').style.display = 'block';
+        document.getElementById('isiRahasia').style.display = 'none';
+        document.getElementById('sandiRahasia').value = '';
+    }
+}
+
+function kembaliBeranda() {
+    document.querySelectorAll('.halaman').forEach(el => el.classList.remove('aktif'));
+    document.getElementById('beranda').style.display = 'flex';
+}
+
+// ============ LOGIN OWNER ============
+function cekOwner() {
+    const ketik = document.getElementById('sandiOwner').value;
+    if(ketik === SANDI_OWNER) {
+        document.getElementById('login-owner').style.display = 'none';
+        document.getElementById('panel-admin').style.display = 'block';
+    } else {
+        alert('❌ Sandi salah! Akses ditolak.');
+        kembaliBeranda();
+    }
+}
+
+// ============ SIMPAN KONTEN ============
+function simpanKonten()  { simpanKe('umum'); }
+function simpanRahasia() { simpanKe('rahasia'); }
+
+function simpanKe(jenis) {
+    const teks = document.getElementById('teksBaru').value.trim();
+    const file = document.getElementById('pilihFile').files[0];
+
+    if(!teks && !file) return alert('⚠️ Tulis pesan atau pilih file terlebih dahulu!');
+
+    const posting = { teks, tipe: 'teks', url: null, nama: null, ukuran: null };
+
+    if(file) {
+        const baca = new FileReader();
+        baca.onload = e => {
+            posting.url = e.target.result;
+            posting.nama = file.name;
+            posting.ukuran = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+            posting.tipe = file.type.startsWith('image/') ? 'gambar' : 'file';
+            prosesSimpan(posting, jenis);
+        };
+        baca.readAsDataURL(file);
+    } else {
+        prosesSimpan(posting, jenis);
+    }
+}
+
+function prosesSimpan(item, jenis) {
+    if(jenis === 'umum') {
+        dataUmum.unshift(item);
+        localStorage.setItem('dataUmum', JSON.stringify(dataUmum));
+        tampilkanUmum();
+    } else {
+        dataRahasia.unshift(item);
+        localStorage.setItem('dataRahasia', JSON.stringify(dataRahasia));
+    }
+    document.getElementById('teksBaru').value = '';
+    document.getElementById('pilihFile').value = '';
+    alert('✅ Berhasil diterbitkan!');
+}
+
+// ============ HAPUS KONTEN ============
+function hapusUmum(i) {
+    if(!confirm('Apakah kamu yakin ingin menghapus ini?')) return;
+    dataUmum.splice(i,1);
+    localStorage.setItem('dataUmum', JSON.stringify(dataUmum));
+    tampilkanUmum();
+}
+function hapusRahasia(i) {
+    if(!confirm('Apakah kamu yakin ingin menghapus ini?')) return;
+    dataRahasia.splice(i,1);
+    localStorage.setItem('dataRahasia', JSON.stringify(dataRahasia));
+    tampilkanRahasia();
+}
+
+// ============ LIHAT RAHASIA ============
+function cekRahasia() {
+    const ketik = document.getElementById('sandiRahasia').value;
+    if(ketik === SANDI_RARAHASIA) {
+        document.getElementById('login-rahasia').style.display = 'none';
+        document.getElementById('isiRahasia').style.display = 'block';
+        tampilkanRahasia();
+    } else {
+        alert('❌ Sandi salah! Akses ditolak.');
+        kembaliBeranda();
+    }
+}
+
+// ============ TAMPILAN DATA ============
+function tampilkanUmum() {
+    const wadah = document.getElementById('daftarUmum');
+    wadah.innerHTML = dataUmum.length ? '' : '<p class="pesan">📭 Belum ada informasi yang dipublikasikan.</p>';
+    dataUmum.forEach((isi, no) => wadah.innerHTML += buatHtmlItem(isi, 'umum', no));
+}
+function tampilkanRahasia() {
+    const wadah = document.getElementById('daftarRahasia');
+    wadah.innerHTML = dataRahasia.length ? '' : '<p class="pesan">📭 Belum ada informasi tersembunyi.</p>';
+    dataRahasia.forEach((isi, no) => wadah.innerHTML += buatHtmlItem(isi, 'rahasia', no));
+}
+
+function buatHtmlItem(isi, sumber, nomor) {
+    let html = `<div class="item">`;
+    if(isi.teks) html += `<p>${isi.teks.replace(/\n/g,'<br>')}</p>`;
+    if(isi.tipe === 'gambar') html += `<img src="${isi.url}" alt="Gambar konten">`;
+    else if(isi.tipe === 'file') html += `<a class="unduh" href="${isi.url}" download="${isi.nama}">📥 Unduh File <small>(${isi.nama} — ${isi.ukuran})</small></a>`;
+    html += `</div>`;
+    return html;
+}
+</script>
+</body>
+</html>
